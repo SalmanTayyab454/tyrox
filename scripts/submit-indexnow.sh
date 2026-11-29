@@ -13,7 +13,8 @@ payload=$(cat <<EOF
   "urlList": [
     "https://${HOST}/",
     "https://${HOST}/Consultants/haroon_tayyab_vascular-surgeon.html",
-    "https://${HOST}/Consultants/aaliya_mirza_psychiatrist.html"
+    "https://${HOST}/Consultants/aaliya_mirza_psychiatrist.html",
+    "https://${HOST}/Consultants/aroosha_asmat_gynaecologist.html"
   ]
 }
 EOF
