@@ -29,8 +29,11 @@
   <link rel="preload" as="image" href="../images/Doctor/thumbs/haroon-720.jpg" fetchpriority="high" imagesrcset="../images/Doctor/thumbs/haroon-720.jpg 720w, ../images/Doctor/doctor-haroon.jpg 1080w" imagesizes="(max-width: 860px) min(100vw, 420px), min(42vw, 520px)" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../depth.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -155,7 +158,7 @@
 
   <header class="topbar" data-reveal="down">
     <a class="brand" href="../index.html" aria-label="TYROX Pharmacy & Polyclinic home">
-      <img class="brand-logo" src="../images/TyroxLogo-hero.png" alt="TYROX Pharmacy &amp; Polyclinic" width="160" height="90" />
+      <img class="brand-logo" src="../images/tyrox-logo-320.webp" alt="TYROX Pharmacy &amp; Polyclinic" width="160" height="90" />
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="../index.html#care">Care</a>
@@ -508,7 +511,7 @@
   <footer class="footer" data-reveal="up">
     <div class="footer-brand">
       <a class="brand" href="../index.html" aria-label="TYROX Pharmacy &amp; Polyclinic home">
-        <img src="../images/TyroxLogo-hero.png" alt="TYROX Pharmacy &amp; Polyclinic" width="150" height="90" />
+        <img src="../images/tyrox-logo-320.webp" alt="TYROX Pharmacy &amp; Polyclinic" width="150" height="90" />
       </a>
     </div>
     <div class="footer-address">
@@ -525,5 +528,6 @@
   </footer>
 
   <script src="../script.js"></script>
+  <script src="../depth.js"></script>
 </body>
 </html>

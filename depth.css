@@ -1,0 +1,1013 @@
+/* =====================================================================
+   TYROX depth layer
+   Loaded after styles.css. Adds a consistent elevation system, 3D
+   (pressable) buttons, pointer-tilt cards, extruded 3D crosses and
+   cleans up alignment / carousel edge issues.
+   ===================================================================== */
+
+:root {
+  --radius: 24px;
+  --edge-lime: #6fae00;
+  --edge-forest: #003a00;
+  --stats-lift: clamp(2.25rem, 5vw, 3.75rem);
+
+  /* Layered, soft elevation: a tight contact shadow + a wide ambient one */
+  --elev-1: 0 1px 2px rgba(0, 40, 0, 0.06), 0 4px 12px rgba(0, 40, 0, 0.05);
+  --elev-2: 0 2px 4px rgba(0, 40, 0, 0.06), 0 12px 28px rgba(0, 40, 0, 0.08);
+  --elev-3: 0 4px 8px rgba(0, 40, 0, 0.06), 0 24px 48px rgba(0, 40, 0, 0.12);
+  --elev-4: 0 8px 16px rgba(0, 30, 0, 0.12), 0 40px 80px rgba(0, 30, 0, 0.22);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* 3 KB WebP instead of the 90 KB PNG used for every bullet/icon */
+  --mark-icon: url("images/tyrox-mark-96.webp") center / contain no-repeat;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 3D scroll reveal: content tips up into place ---------- */
+[data-reveal="up"] {
+  transform: perspective(1200px) translate3d(0, 48px, 0) rotateX(9deg);
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Buttons: pressable 3D ---------- */
+.btn {
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #c4f53a 0%, var(--lime) 55%, #8fd000 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(0, 60, 0, 0.12),
+    0 4px 0 var(--edge-lime),
+    0 10px 22px rgba(111, 174, 0, 0.35);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #ccf84a 0%, #a6e800 55%, #94d400 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 0 rgba(0, 60, 0, 0.12),
+    0 6px 0 var(--edge-lime),
+    0 16px 30px rgba(111, 174, 0, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 var(--edge-lime),
+    0 4px 10px rgba(111, 174, 0, 0.3);
+  transition-duration: 0.08s;
+}
+
+.btn-outline:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.doctor-arrow:focus-visible,
+.hero-nav:focus-visible {
+  outline: 3px solid rgba(155, 224, 0, 0.75);
+  outline-offset: 3px;
+}
+
+/* ---------- Header ---------- */
+.topbar.scrolled {
+  box-shadow: 0 1px 0 rgba(0, 96, 0, 0.06), 0 10px 30px rgba(0, 40, 0, 0.06);
+}
+
+.social-inline a {
+  box-shadow: var(--elev-1);
+}
+
+/* ---------- Pointer tilt (cards with data-tilt) ---------- */
+[data-tilt] {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 0%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+[data-tilt]:not([data-reveal]),
+[data-tilt][data-reveal].is-visible {
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.6s var(--ease-out),
+    box-shadow 0.4s var(--ease);
+}
+
+[data-tilt].is-tilting {
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.4s var(--ease);
+}
+
+[data-tilt="glare"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0) 55%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  mix-blend-mode: soft-light;
+}
+
+[data-tilt="glare"].is-tilting::after {
+  opacity: 1;
+}
+
+/* ---------- Extruded 3D TYROX mark ----------
+   depth.js stacks the logo as thin slices along Z; back slices are darker,
+   so the stack reads as a solid object when it sways. Only transforms are
+   animated, so the whole thing stays on the compositor. */
+.cross3d-stage {
+  --size: 200px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  perspective: 900px;
+  pointer-events: none;
+}
+
+/* soft floor shadow that breathes with the float */
+.cross3d-stage::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -12%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 30, 0, 0.42), transparent);
+  animation: crossShadow 6s ease-in-out infinite;
+}
+
+.mark3d {
+  --slice-gap: calc(var(--size) * 0.012);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-10deg);
+  animation: crossFloat 6s ease-in-out infinite;
+}
+
+.mark3d__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: crossSway 11s ease-in-out infinite alternate;
+}
+
+.mark3d__slice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translateZ(calc((var(--i) - (var(--slices, 9) - 1) / 2) * var(--slice-gap)));
+  /* darker toward the back = extruded side walls */
+  filter: brightness(calc(0.42 + var(--i) * 0.035)) saturate(1.15);
+}
+
+.mark3d__slice--front {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+}
+
+@keyframes crossFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+@keyframes crossShadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(0.82); opacity: 0.65; }
+}
+
+@keyframes crossSway {
+  from { transform: rotateY(-38deg) rotateZ(-2deg); }
+  to { transform: rotateY(38deg) rotateZ(2deg); }
+}
+
+/* ---------- Performance: pause loops nobody can see ---------- */
+.cross3d-stage.is-offscreen::after,
+.cross3d-stage.is-offscreen .mark3d,
+.cross3d-stage.is-offscreen .mark3d__spin,
+.hero.is-offscreen .hero-photo,
+.is-tab-hidden .cross3d-stage::after,
+.is-tab-hidden .mark3d,
+.is-tab-hidden .mark3d__spin,
+.is-tab-hidden .hero-photo {
+  animation-play-state: paused !important;
+}
+
+/* Promote layers only while something is actually moving */
+[data-reveal] {
+  will-change: auto;
+}
+
+[data-tilt].is-tilting {
+  will-change: transform;
+}
+
+/* Full-width blurs are the costliest paint on scroll: keep them light */
+.topbar.scrolled {
+  background: rgba(247, 244, 234, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- Hero ---------- */
+.hero-lime-rail,
+.hero-cross {
+  display: none;
+}
+
+.hero-media::after {
+  background:
+    linear-gradient(90deg, rgba(4, 36, 4, 0.72) 0%, rgba(4, 36, 4, 0.35) 40%, rgba(4, 36, 4, 0.05) 70%),
+    linear-gradient(0deg, rgba(0, 30, 0, 0.55), transparent 40%);
+}
+
+.hero-split {
+  padding-bottom: var(--stats-lift);
+  perspective: 1400px;
+}
+
+.hero-panel {
+  align-items: flex-start;
+  text-align: left;
+  gap: 1.15rem;
+  width: min(100%, 580px);
+  margin-left: var(--page-inline);
+  padding: clamp(1.6rem, 3.6vw, 2.6rem);
+  border-radius: 28px;
+  background:
+    linear-gradient(160deg, rgba(10, 60, 10, 0.62) 0%, rgba(6, 46, 6, 0.42) 55%, rgba(40, 80, 0, 0.36) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(155, 224, 0, 0.06),
+    0 30px 60px rgba(0, 16, 0, 0.35),
+    0 8px 18px rgba(0, 16, 0, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: translate 0.5s var(--ease-out);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3);
+  text-wrap: balance;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--lime-bright);
+}
+
+.hero-panel .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--lime-bright);
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  text-shadow: none;
+}
+
+.hero-panel .eyebrow::before {
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--mark-icon);
+}
+
+.hero-panel .hero-lede {
+  max-width: 30rem;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: none;
+}
+
+.hero-actions {
+  justify-content: flex-start;
+  margin-top: 0.25rem;
+}
+
+.hero-panel .hero-meta {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  width: 100%;
+}
+
+.hero-panel .hero-meta span {
+  padding: 0.38rem 0.75rem 0.38rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.hero-panel .hero-meta span::before {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.hero-panel .hero-meta a {
+  color: inherit;
+}
+
+.hero-controls {
+  bottom: calc(var(--stats-lift) + 1.1rem);
+  right: var(--page-inline);
+  box-shadow: var(--elev-2);
+}
+
+/* ---------- Stats: floating slab over the hero edge ---------- */
+.stats {
+  position: relative;
+  z-index: 5;
+  margin-top: calc(-1 * var(--stats-lift));
+  padding-inline: var(--page-inline);
+}
+
+.stats-inner,
+.stats-inner:hover {
+  max-width: none;
+  border-radius: 24px;
+  border: 1px solid rgba(155, 224, 0, 0.22);
+  background:
+    radial-gradient(520px 200px at 0% 0%, rgba(155, 224, 0, 0.2), transparent 60%),
+    linear-gradient(180deg, #0b6a0b 0%, #005000 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+    var(--elev-4);
+}
+
+@media (min-width: 1400px) {
+  .stats-inner {
+    border-radius: 24px;
+  }
+}
+
+.stats-inner::before {
+  display: none;
+}
+
+.stat {
+  transition: background 0.35s var(--ease);
+}
+
+.stat:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+}
+
+.stats-inner:hover .stat,
+.stats-inner:hover .stat:nth-child(2n) {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.stat-value,
+.stats-inner:hover .stat-value {
+  color: var(--lime);
+  /* extruded numerals */
+  text-shadow:
+    0 1px 0 #86c600,
+    0 2px 0 #6fae00,
+    0 3px 0 #5a9400,
+    0 4px 0 #477a00,
+    0 10px 18px rgba(0, 0, 0, 0.35);
+}
+
+.stats-inner:hover .stat-value .stat-suffix {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stat-value .stat-suffix {
+  text-shadow: none;
+}
+
+.stats-inner:hover .stat-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.stats-inner:hover .stat-note {
+  color: rgba(155, 224, 0, 0.85);
+}
+
+/* ---------- Section rhythm ---------- */
+.section-head {
+  margin-bottom: clamp(2rem, 4vw, 2.75rem);
+}
+
+.section-head h2,
+.facilities-copy h2,
+.pharmacy-copy h2,
+.reviews-head h2,
+.visit-card h2 {
+  text-wrap: balance;
+}
+
+/* ---------- Care pillars ---------- */
+.pillar-grid {
+  gap: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem 0.85rem 1.5rem;
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-2);
+}
+
+.pillar:hover {
+  transform: none;
+  box-shadow: var(--rim), var(--elev-3);
+}
+
+.pillar[data-tilt] .media-reveal {
+  transform: translateZ(28px);
+  box-shadow: 0 14px 28px rgba(0, 40, 0, 0.16);
+}
+
+.pillar > .pillar-icon,
+.pillar > h3,
+.pillar > p,
+.pillar > .text-link {
+  margin-inline: 0.5rem;
+  transform: translateZ(18px);
+}
+
+.pillar > .text-link {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.pillar-icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-top: 0.25rem;
+  border-radius: 12px;
+  background: var(--mark-icon), linear-gradient(180deg, #ffffff, #eef6e0);
+  background-size: 62%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0, 96, 0, 0.08), 0 6px 14px rgba(0, 64, 0, 0.12);
+}
+
+/* ---------- Facilities ---------- */
+.facilities-panel {
+  background:
+    radial-gradient(520px 320px at 100% 100%, rgba(155, 224, 0, 0.28), transparent 65%),
+    linear-gradient(180deg, #fbfaf3 0%, var(--cream) 100%);
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-3);
+  border-radius: 32px;
+  align-items: center;
+}
+
+.facilities-panel::after {
+  display: none;
+}
+
+.facilities-art {
+  display: none;
+}
+
+.facility-list {
+  gap: 0.65rem;
+}
+
+.facility-list li {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(0, 96, 0, 0.07);
+  box-shadow: var(--rim), var(--elev-1);
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    translate 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.facility-list li:hover {
+  translate: 0 -3px;
+  border-color: rgba(155, 224, 0, 0.55);
+  box-shadow: var(--rim), var(--elev-2);
+}
+
+.facility-list .cross {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9px;
+  background: var(--mark-icon), linear-gradient(180deg, #f4fbe6, #e3f3c4);
+  background-size: 64%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(0, 64, 0, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .facilities-panel {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    padding: clamp(2rem, 4vw, 3rem);
+  }
+
+  .facilities-art {
+    display: flex;
+    justify-content: center;
+    padding-top: 2.5rem;
+  }
+
+  .facilities-art .cross3d-stage {
+    --size: 170px;
+  }
+}
+
+/* ---------- Doctors carousel: exact columns, no half-cut cards ---------- */
+.doctor-slider,
+.review-viewport {
+  padding-block: 0.75rem 2.25rem;
+  margin-block: -0.75rem -2.25rem;
+}
+
+@media (min-width: 768px) {
+  .doctor-card,
+  .review-card {
+    flex-basis: calc((100% - 1.25rem) / 2);
+    max-width: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .doctor-card,
+  .review-card {
+    flex-basis: calc((100% - 2.5rem) / 3);
+    max-width: none;
+  }
+}
+
+.doctor-card__face {
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--elev-2);
+}
+
+.doctor-card__face--front {
+  box-shadow: var(--rim), var(--elev-2);
+}
+
+.doctor-card:hover .doctor-card__face {
+  box-shadow: var(--elev-3);
+}
+
+.doctor-card__face--back {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+    var(--elev-3);
+}
+
+.doctor-meta {
+  position: relative;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.doctor-meta .role {
+  margin-bottom: 0;
+}
+
+/* flip affordance */
+.doctor-meta::after {
+  content: "Tap for specialties ↻";
+  display: block;
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(0, 96, 0, 0.08);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .doctor-meta::after {
+    content: "Hover for specialties ↻";
+  }
+}
+
+.doctor-arrow {
+  width: 48px;
+  height: 48px;
+  border-color: rgba(0, 96, 0, 0.1);
+  background: linear-gradient(180deg, #fff, #f2f5ea);
+  box-shadow: var(--rim), 0 3px 0 rgba(0, 96, 0, 0.12), 0 10px 20px rgba(0, 40, 0, 0.1);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background 0.2s var(--ease);
+}
+
+.doctor-arrow:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #c4f53a, var(--lime));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 0 var(--edge-lime), 0 12px 22px rgba(111, 174, 0, 0.3);
+}
+
+.doctor-arrow:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge-lime);
+}
+
+.slider-dots {
+  margin-top: 1.5rem;
+}
+
+/* Arrows float over the track edges so cards align with the section grid */
+@media (min-width: 768px) {
+  .doctor-carousel,
+  .review-carousel {
+    position: relative;
+    display: block;
+  }
+
+  .doctor-carousel > .doctor-arrow,
+  .review-carousel > .doctor-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 4;
+    margin-top: -24px;
+  }
+
+  [data-doctor-prev],
+  [data-review-prev] {
+    left: -24px;
+  }
+
+  [data-doctor-next],
+  [data-review-next] {
+    right: -24px;
+  }
+
+  .doctor-carousel > .doctor-arrow:hover,
+  .review-carousel > .doctor-arrow:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Section washes had a hard top edge; the page background already carries the tint */
+.doctors,
+.reviews {
+  background: transparent;
+}
+
+/* ---------- GP banner: aligned with the rest of the page ---------- */
+.gp-banner {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  min-height: 0;
+  padding: clamp(1rem, 2vw, 1.25rem);
+  background:
+    radial-gradient(480px 260px at 100% 0%, rgba(155, 224, 0, 0.25), transparent 65%),
+    #fff;
+  border: 1px solid rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 32px;
+}
+
+.gp-banner__media {
+  min-height: 340px;
+  border-radius: 22px;
+  box-shadow: 0 18px 36px rgba(0, 40, 0, 0.18);
+}
+
+.gp-banner__copy {
+  align-items: flex-start;
+  text-align: left;
+  padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.5rem) 0;
+  gap: 0.9rem;
+}
+
+.gp-banner h3 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+.gp-banner p {
+  max-width: 40ch;
+}
+
+.gp-facts {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.gp-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fbfaf3, var(--cream));
+  border: 1px solid rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-1);
+}
+
+.gp-facts span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.gp-facts strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .gp-banner {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .gp-banner__copy {
+    padding: 0.25rem 0.35rem 0.5rem;
+  }
+
+  .gp-banner__media {
+    min-height: 240px;
+    height: 240px;
+  }
+}
+
+/* ---------- Pharmacy ---------- */
+.pharmacy-panel {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: 32px;
+  background:
+    radial-gradient(600px 320px at 0% 100%, rgba(155, 224, 0, 0.22), transparent 60%),
+    linear-gradient(160deg, #0b6a0b 0%, #005200 55%, #003f00 100%);
+  border: 1px solid rgba(155, 224, 0, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    var(--elev-4);
+  overflow: visible;
+}
+
+.pharmacy-copy {
+  padding: clamp(0.5rem, 2vw, 1.25rem);
+}
+
+.pharmacy-art {
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.pharmacy .checklist .cross {
+  filter: brightness(1.35);
+}
+
+/* ---------- Reviews ---------- */
+.google-score {
+  box-shadow: var(--rim), var(--elev-3);
+  border-color: rgba(0, 96, 0, 0.08);
+}
+
+.score-value {
+  text-shadow:
+    0 1px 0 #2f8a00,
+    0 2px 0 #1f7400,
+    0 3px 0 #145e00,
+    0 8px 14px rgba(0, 40, 0, 0.2);
+}
+
+.review-card {
+  position: relative;
+  padding: 1.6rem 1.5rem 1.4rem;
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-2);
+  overflow: hidden;
+}
+
+.review-card::before {
+  content: "\201C";
+  position: absolute;
+  right: 1.1rem;
+  top: -0.6rem;
+  font-family: Georgia, serif;
+  font-size: 6.5rem;
+  line-height: 1;
+  color: rgba(155, 224, 0, 0.28);
+  pointer-events: none;
+}
+
+.review-card:hover {
+  box-shadow: var(--rim), var(--elev-3);
+}
+
+/* ---------- Map ---------- */
+.map-section {
+  padding-inline: var(--page-inline);
+  padding-block: 0.5rem 0;
+}
+
+.map-frame {
+  border-radius: 32px;
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--elev-3);
+}
+
+.map-card {
+  border-radius: 22px;
+  box-shadow: var(--rim), var(--elev-4);
+}
+
+/* ---------- Visit ---------- */
+.visit-card {
+  align-items: center;
+  border-radius: 32px;
+  background:
+    radial-gradient(520px 300px at 0% 0%, rgba(155, 224, 0, 0.2), transparent 60%),
+    linear-gradient(180deg, #fbfaf3, var(--cream));
+  border-color: rgba(0, 96, 0, 0.08);
+  box-shadow: var(--rim), var(--elev-3);
+}
+
+.visit-panel {
+  border-color: rgba(0, 96, 0, 0.07);
+  box-shadow: var(--rim), var(--elev-2);
+  padding: 1.6rem;
+}
+
+.visit-points li .cross,
+.checklist li .cross {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  padding-block: 1.5rem;
+  background: linear-gradient(180deg, rgba(247, 244, 234, 0.6), var(--cream));
+}
+
+.footer-social a {
+  box-shadow: var(--rim), var(--elev-1);
+}
+
+/* ---------- WhatsApp float ---------- */
+.whatsapp-float {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.15),
+    0 4px 0 #128c4a,
+    0 14px 28px rgba(18, 140, 74, 0.4);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767px) {
+  :root {
+    --stats-lift: 2rem;
+  }
+
+  .hero-split {
+    padding-bottom: calc(4.75rem + var(--stats-lift));
+  }
+
+  .hero-panel {
+    margin: 0 auto;
+    padding: 1.3rem 1.2rem 1.35rem;
+    translate: none;
+  }
+
+  .hero-title {
+    font-size: clamp(1.85rem, 8.4vw, 2.3rem);
+  }
+
+  .hero-panel .hero-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .hero-controls {
+    bottom: calc(var(--stats-lift) + 0.9rem);
+    right: auto;
+  }
+
+  .stats {
+    padding-inline: 0.85rem;
+  }
+
+  .stats-inner {
+    border-radius: 20px;
+  }
+
+  .facility-list li {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .doctor-slider,
+  .review-viewport {
+    margin-block: -0.75rem -2.25rem;
+  }
+
+  .map-section {
+    padding-inline: 0.75rem;
+  }
+
+  .map-frame {
+    border-radius: 24px;
+  }
+}
+
+/* ---------- Motion safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="up"] {
+    transform: none;
+  }
+
+  .mark3d,
+  .mark3d__spin,
+  .cross3d-stage::after {
+    animation: none;
+  }
+
+  .hero-media,
+  .hero-panel {
+    translate: none;
+    scale: none;
+  }
+}
+
+@media (hover: none) {
+  [data-tilt]:not([data-reveal]),
+  [data-tilt][data-reveal].is-visible {
+    transform: none;
+  }
+}
+
+/* ---------- Rhythm fixes ---------- */
+.pharmacy {
+  padding-top: clamp(1rem, 3vw, 2rem);
+}
+
+.map-section {
+  background: transparent;
+}

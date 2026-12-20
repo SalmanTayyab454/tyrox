@@ -277,13 +277,15 @@
     entries.forEach((entry, i) => {
       const n = typeof entry === "number" ? entry : entry.n;
       const ext = typeof entry === "number" ? ".jpg" : entry.ext;
-      const src = `images/hero${n}${ext}`;
+      // Optimised WebP renditions (1280w / 2560w); originals stay as the probe fallback
+      const src = ext === ".jpg" ? `images/hero${n}-2560.webp` : `images/hero${n}${ext}`;
+      const srcset = ext === ".jpg" ? `images/hero${n}-1280.webp 1280w, images/hero${n}-2560.webp 2560w` : "";
       const figure = document.createElement("figure");
       figure.className = `hero-slide${i === 0 ? " is-active" : ""}`;
       figure.setAttribute("data-hero-slide", "");
       figure.innerHTML = `
-        <img class="hero-lqip" src="images/hero${n}-lqip.jpg" alt="" width="640" height="360" onerror="this.remove()" />
-        <img class="hero-photo" data-src="${src}" alt="" width="3840" height="2160" decoding="async"${
+        <img class="hero-lqip" src="images/hero${n}-lqip.webp" alt="" width="48" height="27" onerror="this.remove()" />
+        <img class="hero-photo" data-src="${src}"${srcset ? ` data-srcset="${srcset}" sizes="100vw"` : ""} alt="" width="2560" height="1440" decoding="async"${
           i > 0 ? ' loading="lazy"' : ""
         } />
       `;
@@ -318,6 +320,11 @@
       };
       photo.addEventListener("load", finish, { once: true });
       photo.addEventListener("error", finish, { once: true });
+      const srcset = photo.getAttribute("data-srcset");
+      if (srcset) {
+        photo.srcset = srcset;
+        photo.removeAttribute("data-srcset");
+      }
       photo.src = src;
       photo.removeAttribute("data-src");
       if (photo.complete) finish();
@@ -472,10 +479,15 @@
       const slides = getSlides();
       await loadHeroSlide(slides[0]);
       renderDots();
-      // Prefetch the rest so every slide is ready when dotted/arrowed
-      slides.slice(1).forEach((slide, i) => {
-        window.setTimeout(() => loadHeroSlide(slide), 120 * (i + 1));
-      });
+      // Only warm the next slide, and only once the page has finished loading;
+      // go() prefetches one slide ahead from then on, so we never pull all
+      // slides up front and compete with above-the-fold content.
+      const warmNext = () => {
+        const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 600));
+        idle(() => loadHeroSlide(slides[1]));
+      };
+      if (document.readyState === "complete") warmNext();
+      else window.addEventListener("load", warmNext, { once: true });
       if (reduceMotion) {
         markReady();
         started = true;
