@@ -567,6 +567,12 @@
 
     const pageCount = () => Math.max(1, Math.ceil(cards().length / perPage()));
 
+    const maxScroll = () => Math.max(0, slider.scrollWidth - slider.clientWidth);
+
+    // The last page can't scroll a full page width (e.g. 4 cards, 3 per view),
+    // so clamp every page's offset to the end of the track.
+    const offsetFor = (p) => Math.min(p * stepSize() * perPage(), maxScroll());
+
     const updateArrows = () => {
       const total = pageCount();
       const atStart = page <= 0;
@@ -603,7 +609,7 @@
       const total = pageCount();
       page = Math.max(0, Math.min(total - 1, nextPage));
       scrollLock = true;
-      slider.scrollTo({ left: page * stepSize() * perPage(), behavior });
+      slider.scrollTo({ left: offsetFor(page), behavior });
       syncDots();
       updateArrows();
       window.setTimeout(() => {
@@ -613,11 +619,21 @@
 
     const syncFromScroll = () => {
       if (scrollLock) return;
-      const step = stepSize() * perPage();
-      if (step <= 0) return;
-      const nextPage = Math.round(slider.scrollLeft / step);
+      if (stepSize() <= 0) return;
+      // Pick the page whose (clamped) offset is closest to where we are
+      const total = pageCount();
+      const left = slider.scrollLeft;
+      let nextPage = 0;
+      let best = Infinity;
+      for (let p = 0; p < total; p += 1) {
+        const dist = Math.abs(offsetFor(p) - left);
+        if (dist < best) {
+          best = dist;
+          nextPage = p;
+        }
+      }
       if (nextPage === page) return;
-      page = Math.max(0, Math.min(pageCount() - 1, nextPage));
+      page = nextPage;
       syncDots();
       updateArrows();
     };
