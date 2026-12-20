@@ -131,12 +131,11 @@
   pointer-events: none;
   background: radial-gradient(
     420px circle at var(--gx) var(--gy),
-    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.2),
     rgba(255, 255, 255, 0) 55%
   );
   opacity: 0;
   transition: opacity 0.35s var(--ease);
-  mix-blend-mode: soft-light;
 }
 
 [data-tilt="glare"].is-tilting::after {
@@ -191,13 +190,8 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: translateZ(calc((var(--i) - (var(--slices, 9) - 1) / 2) * var(--slice-gap)));
-  /* darker toward the back = extruded side walls */
-  filter: brightness(calc(0.42 + var(--i) * 0.035)) saturate(1.15);
-}
-
-.mark3d__slice--front {
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+  /* back slices use a pre-darkened image (no per-layer filters to composite) */
+  transform: translateZ(calc((var(--i) - (var(--slices, 7) - 1) / 2) * var(--slice-gap)));
 }
 
 @keyframes crossFloat {
@@ -236,11 +230,53 @@
   will-change: transform;
 }
 
-/* Full-width blurs are the costliest paint on scroll: keep them light */
+/* Live backdrop blurs re-render every frame the content beneath them moves
+   (scrolling, the hero Ken Burns zoom). Use solid tints instead. */
+.topbar,
 .topbar.scrolled {
-  background: rgba(247, 244, 234, 0.84);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(247, 244, 234, 0.97);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-controls,
+.hero-nav,
+.map-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.map-card {
+  background: rgba(255, 255, 255, 0.98);
+}
+
+/* Consultant pages: fixed booking bar sits over scrolling content */
+.doc-sticky-book {
+  background: rgba(247, 244, 234, 0.98);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Lazy images fade in with opacity only (animated blur on photos is costly) */
+.lazy-img,
+.lazy-img.is-lazy-shown {
+  filter: none;
+}
+
+.lazy-img {
+  transition: opacity 0.5s var(--ease-out);
+}
+
+/* Map placeholder while the embed is deferred */
+.map-frame {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(255, 255, 255, 0.5) 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 255, 255, 0.5) 46px 48px),
+    #dfe8d6;
+}
+
+.map-frame iframe:not([src]) {
+  visibility: hidden;
 }
 
 /* ---------- Hero ---------- */
@@ -269,15 +305,15 @@
   padding: clamp(1.6rem, 3.6vw, 2.6rem);
   border-radius: 28px;
   background:
-    linear-gradient(160deg, rgba(10, 60, 10, 0.62) 0%, rgba(6, 46, 6, 0.42) 55%, rgba(40, 80, 0, 0.36) 100%);
+    linear-gradient(160deg, rgba(10, 60, 10, 0.86) 0%, rgba(6, 46, 6, 0.74) 55%, rgba(28, 70, 0, 0.7) 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 0 0 1px rgba(155, 224, 0, 0.06),
     0 30px 60px rgba(0, 16, 0, 0.35),
     0 8px 18px rgba(0, 16, 0, 0.2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: translate 0.5s var(--ease-out);
 }
 

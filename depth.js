@@ -3,12 +3,13 @@
    renders the same, just flat.
 
    Performance notes
-   - Hero parallax writes `translate` / `scale` straight onto the two elements
-     it moves, never a custom property on .hero (that would restyle the whole
-     hero subtree on every scroll frame).
+   - Nothing is tied to scroll position: scrolling stays on the compositor,
+     so JS can never make it lag a frame behind.
+   - Hero pointer parallax writes `translate` straight onto the panel only.
    - Every loop animation (3D mark, hero Ken Burns) is paused while off-screen
      or while the tab is hidden.
-   - All pointer / scroll work is coalesced into one rAF per frame. */
+   - The Google Maps embed is only mounted once the user pauses scrolling
+     near it, so its heavy script never lands mid-scroll. */
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -16,13 +17,15 @@
   /* ---------- Extruded 3D TYROX mark ----------
      The logo is stacked as thin slices along Z: the back slices are darkened
      so the stack reads as a solid, bevelled object when it sways. */
-  const SLICES = 9;
+  const SLICES = 7;
   document.querySelectorAll("[data-mark3d]").forEach((el) => {
     const src = el.getAttribute("data-mark3d");
+    // Back slices use a pre-darkened copy: same look, no per-layer filters
+    const side = src.replace(/\.webp$/, "-side.webp");
     let html = '<div class="mark3d__spin">';
     for (let i = 0; i < SLICES; i += 1) {
       const isFront = i === SLICES - 1;
-      html += `<img class="mark3d__slice${isFront ? " mark3d__slice--front" : ""}" src="${src}" alt="" width="320" height="320" decoding="async" loading="lazy" style="--i:${i}" />`;
+      html += `<img class="mark3d__slice${isFront ? " mark3d__slice--front" : ""}" src="${isFront ? src : side}" alt="" width="320" height="320" decoding="async" loading="lazy" style="--i:${i}" />`;
     }
     el.innerHTML = `${html}</div>`;
     el.style.setProperty("--slices", String(SLICES));
@@ -44,6 +47,35 @@
   document.addEventListener("visibilitychange", () => {
     document.documentElement.classList.toggle("is-tab-hidden", document.hidden);
   });
+
+  /* ---------- Google Maps: mount when near the viewport and scrolling has paused ---------- */
+  const mapFrame = document.querySelector(".map-frame iframe[data-src]");
+  if (mapFrame && "IntersectionObserver" in window) {
+    let near = false;
+    let idleTimer = 0;
+    const mount = () => {
+      if (!near || !mapFrame.hasAttribute("data-src")) return;
+      mapFrame.src = mapFrame.getAttribute("data-src");
+      mapFrame.removeAttribute("data-src");
+      window.removeEventListener("scroll", onScrollIdle);
+      mapObserver.disconnect();
+    };
+    const onScrollIdle = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(mount, 350);
+    };
+    const mapObserver = new IntersectionObserver(
+      (entries) => {
+        near = entries.some((entry) => entry.isIntersecting);
+        if (near) onScrollIdle();
+      },
+      { rootMargin: "600px 0px" }
+    );
+    mapObserver.observe(mapFrame);
+    window.addEventListener("scroll", onScrollIdle, { passive: true });
+  } else if (mapFrame) {
+    mapFrame.src = mapFrame.getAttribute("data-src");
+  }
 
   if (reduceMotion) return;
 
@@ -90,77 +122,42 @@
     });
   }
 
-  /* ---------- Hero: pointer parallax + scroll depth ---------- */
+  /* ---------- Hero: pointer parallax (desktop) ---------- */
   const hero = document.querySelector(".hero");
-  const heroMedia = hero?.querySelector(".hero-media");
   const heroPanel = hero?.querySelector(".hero-panel");
-  if (!hero || !heroMedia || !heroPanel) return;
+  if (!hero || !heroPanel || !finePointer) return;
 
   const desktop = window.matchMedia("(min-width: 768px)");
+  let rect = null;
   let mx = 0;
   let my = 0;
-  let scrollProgress = 0;
-  let heroHeight = hero.offsetHeight || 1;
   let frame = 0;
-  let lastMedia = "";
-  let lastPanel = "";
 
-  const paintHero = () => {
+  const paint = () => {
     frame = 0;
-    const media = `${(1 + scrollProgress * 0.06).toFixed(4)}`;
-    if (media !== lastMedia) {
-      heroMedia.style.scale = media;
-      lastMedia = media;
-    }
-    if (!desktop.matches) return;
-    const panel = `${(mx * -10).toFixed(1)}px ${(my * -8 + scrollProgress * -50).toFixed(1)}px`;
-    if (panel !== lastPanel) {
-      heroPanel.style.translate = panel;
-      lastPanel = panel;
-    }
+    heroPanel.style.translate = desktop.matches
+      ? `${(mx * -10).toFixed(1)}px ${(my * -8).toFixed(1)}px`
+      : "";
   };
   const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(paintHero);
+    if (!frame) frame = requestAnimationFrame(paint);
   };
 
-  if (finePointer) {
-    let rect = null;
-    hero.addEventListener("pointerenter", () => {
-      rect = hero.getBoundingClientRect();
-    });
-    hero.addEventListener("pointermove", (event) => {
-      if (!rect) rect = hero.getBoundingClientRect();
-      mx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-      my = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-      schedule();
-    });
-    hero.addEventListener("pointerleave", () => {
-      rect = null;
-      mx = 0;
-      my = 0;
-      schedule();
-    });
-  }
-
-  const onScroll = () => {
-    const next = Math.min(1, Math.max(0, window.scrollY / heroHeight));
-    // Once the hero is fully scrolled past, stop doing work
-    if (next === scrollProgress) return;
-    scrollProgress = next;
+  hero.addEventListener("pointerenter", () => {
+    rect = hero.getBoundingClientRect();
+  });
+  hero.addEventListener("pointermove", (event) => {
+    if (!rect) rect = hero.getBoundingClientRect();
+    mx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    my = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
     schedule();
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener(
-    "resize",
-    () => {
-      heroHeight = hero.offsetHeight || 1;
-      if (!desktop.matches) {
-        heroPanel.style.translate = "";
-        lastPanel = "";
-      }
-      onScroll();
-    },
-    { passive: true }
-  );
-  onScroll();
+  });
+  hero.addEventListener("pointerleave", () => {
+    rect = null;
+    mx = 0;
+    my = 0;
+    schedule();
+  });
+  // Page scroll moves the hero under a still pointer: re-measure lazily
+  window.addEventListener("scroll", () => { rect = null; }, { passive: true });
 })();
