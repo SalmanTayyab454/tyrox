@@ -1,6 +1,12 @@
 (() => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Non-blocking web fonts: the stylesheet loads as media="print", then switches on here
+     (done in this file rather than an inline onload="" so the CSP can forbid inline script). */
+  document.querySelectorAll("link[data-async-css]").forEach((link) => {
+    link.media = "all";
+  });
+
   /* ---------- Scroll reveals ---------- */
   const revealObserver = new IntersectionObserver(
     (entries) => {
@@ -284,11 +290,13 @@
       figure.className = `hero-slide${i === 0 ? " is-active" : ""}`;
       figure.setAttribute("data-hero-slide", "");
       figure.innerHTML = `
-        <img class="hero-lqip" src="images/hero${n}-lqip.webp" alt="" width="48" height="27" onerror="this.remove()" />
+        <img class="hero-lqip" src="images/hero${n}-lqip.webp" alt="" width="48" height="27" />
         <img class="hero-photo" data-src="${src}"${srcset ? ` data-srcset="${srcset}" sizes="100vw"` : ""} alt="" width="2560" height="1440" decoding="async"${
           i > 0 ? ' loading="lazy"' : ""
         } />
       `;
+      const lqip = figure.querySelector(".hero-lqip");
+      lqip?.addEventListener("error", () => lqip.remove(), { once: true });
       if (videoSlide) slidesRoot.insertBefore(figure, videoSlide);
       else slidesRoot.appendChild(figure);
     });
