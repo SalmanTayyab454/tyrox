@@ -704,6 +704,16 @@ body.is-ready .hero-media {
   inset: 0;
 }
 
+/* Water ripple canvas (ripple.js): sits over the photo, under the tint */
+.hero-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 @keyframes heroFromBottom {
   0% {
     opacity: 0;
