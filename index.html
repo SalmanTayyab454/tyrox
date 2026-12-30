@@ -5,15 +5,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TYROX Pharmacy &amp; Polyclinic | LDA Avenue 1, Lahore</title>
-  <meta name="description" content="TYROX Pharmacy & Polyclinic in LDA Avenue 1, Lahore — specialist consultants, diagnostics, pharmacy and free home delivery. Book on WhatsApp 0339-4833676." />
+  <title>TYROX PolyClinic &amp; Pharmacy | LDA Avenue 1, Lahore</title>
+  <meta name="description" content="TYROX PolyClinic & Pharmacy in LDA Avenue 1, Lahore — specialist consultants, diagnostics, pharmacy and free home delivery. Book on WhatsApp 0339-4833676." />
   <meta name="keywords" content="TYROX, pharmacy Lahore, polyclinic LDA Avenue, vascular surgeon, gynecologist, psychiatrist, urologist, paediatrician, medicine home delivery" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://tyrox.net/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="TYROX Pharmacy & Polyclinic | Lahore" />
+  <meta property="og:url" content="https://tyrox.net/" />
+  <meta property="og:site_name" content="TYROX PolyClinic &amp; Pharmacy" />
+  <meta property="og:title" content="TYROX PolyClinic & Pharmacy | Lahore" />
   <meta property="og:description" content="Consultation, diagnostics and pharmacy under one roof at LDA Avenue 1. WhatsApp 0339-4833676." />
-  <meta property="og:image" content="images/TyroxLogo-hero.png" />
+  <meta property="og:image" content="https://tyrox.net/images/TyroxLogo-hero.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="images/tyrox-mark.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,14 +30,17 @@
   {
     "@context": "https://schema.org",
     "@type": ["MedicalClinic", "Pharmacy"],
-    "name": "TYROX Pharmacy & Polyclinic",
-    "image": "images/TyroxLogo-hero.png",
+    "@id": "https://tyrox.net/#clinic",
+    "name": "TYROX PolyClinic & Pharmacy",
+    "image": "https://tyrox.net/images/TyroxLogo-hero.png",
+    "logo": "https://tyrox.net/images/tyrox-mark-icon.png",
     "url": "https://tyrox.net/",
     "telephone": "+923394833676",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "1066, D Block, Near Unique School, LDA Avenue 1",
       "addressLocality": "Lahore",
+      "addressRegion": "Punjab",
       "addressCountry": "PK"
     },
     "geo": {
@@ -43,6 +48,7 @@
       "latitude": 31.4223365,
       "longitude": 74.2009828
     },
+    "hasMap": "https://www.google.com/maps?cid=1811355209427974268",
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
@@ -53,12 +59,11 @@
       "https://www.facebook.com/tyroxpharmacy/",
       "https://www.instagram.com/tyroxpolyclinic/"
     ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "35",
-      "bestRating": "5"
-    }
+    "subOrganization": [
+      { "@id": "https://tyrox.net/Consultants/haroon_tayyab_vascular-surgeon.html#physician" },
+      { "@id": "https://tyrox.net/Consultants/aaliya_mirza_psychiatrist.html#physician" },
+      { "@id": "https://tyrox.net/Consultants/aroosha_asmat_gynaecologist.html#physician" }
+    ]
   }
   </script>
 </head>
@@ -78,8 +83,8 @@
   </a>
 
   <header class="topbar" data-reveal="down">
-    <a class="brand" href="#top" aria-label="TYROX Pharmacy & Polyclinic home">
-      <img class="brand-logo" src="images/tyrox-logo-320.webp" alt="TYROX Pharmacy &amp; Polyclinic" width="112" height="72" fetchpriority="high" />
+    <a class="brand" href="#top" aria-label="TYROX PolyClinic & Pharmacy home">
+      <img class="brand-logo" src="images/tyrox-logo-320.webp" alt="TYROX PolyClinic &amp; Pharmacy" width="112" height="72" fetchpriority="high" />
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="#care">Care</a>
@@ -130,6 +135,10 @@
     <section id="top" class="hero" data-hero-slider>
       <div class="hero-media" aria-hidden="true">
         <div class="hero-slides" data-hero-slides data-hero-images="7,6,5,4,1">
+          <!-- First slide is in the HTML so the photo paints without waiting for script.js -->
+          <figure class="hero-slide is-active is-loaded" data-hero-slide data-hero-static="7">
+            <img class="hero-photo" src="images/hero7-1280.webp" srcset="images/hero7-1280.webp 1280w, images/hero7-2560.webp 2560w" sizes="100vw" alt="" width="2560" height="1440" fetchpriority="high" decoding="async" />
+          </figure>
           <figure class="hero-slide" data-hero-slide data-hero-video hidden>
             <img class="hero-lqip" src="images/hero1-lqip.webp" alt="" width="48" height="27" loading="lazy" />
             <img class="hero-photo hero-video-poster" src="images/hero1-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" />
@@ -141,8 +150,7 @@
               preload="none"
               poster="images/hero1-1280.webp"
               data-src-mp4="images/hero-video.mp4"
-              data-src-webm="images/hero-video.webm"
-              aria-label="TYROX Pharmacy and Polyclinic clinic video"
+              aria-label="TYROX PolyClinic and Pharmacy clinic video"
             ></video>
           </figure>
         </div>
@@ -156,10 +164,10 @@
       <div class="hero-split">
         <div class="hero-panel" data-hero-content>
           <p class="eyebrow" data-hero-enter style="--enter-delay: 0.35s">Consultation · Diagnostics · Pharmacy</p>
-          <h1 class="hero-title" data-hero-enter style="--enter-delay: 0.5s">
-            <span class="sr-only">TYROX Pharmacy &amp; Polyclinic — </span>Care you can trust, <em>under one roof.</em>
+          <h1 class="hero-title" data-hero-rise style="--enter-delay: 0.05s">
+            <span class="sr-only">TYROX PolyClinic &amp; Pharmacy — </span>Care you can trust, <em>under one roof.</em>
           </h1>
-          <p class="hero-lede" data-hero-enter style="--enter-delay: 0.65s">
+          <p class="hero-lede" data-hero-rise style="--enter-delay: 0.15s">
             Specialist consultants, diagnostics and a full pharmacy at LDA Avenue 1, Lahore.
           </p>
           <div class="hero-actions" data-hero-enter style="--enter-delay: 0.8s">
@@ -364,7 +372,7 @@
               <div class="doctor-card__inner">
                 <div class="doctor-card__face doctor-card__face--front">
                   <div class="doctor-photo">
-                    <img src="images/Doctor/aaliya-720.webp" width="720" height="840" decoding="async" alt="Dr. Aaliya Mirza, Psychiatrist at TYROX Polyclinic Lahore" loading="lazy" itemprop="image" />
+                    <img src="images/Doctor/aaliya-720.webp" width="720" height="840" decoding="async" alt="Dr. Aaliya Mirza, Psychiatrist at TYROX PolyClinic Lahore" loading="lazy" itemprop="image" />
                   </div>
                   <div class="doctor-meta">
                     <h3 itemprop="name">Dr. Aaliya Mirza</h3>
@@ -420,7 +428,7 @@
               <div class="doctor-card__inner">
                 <div class="doctor-card__face doctor-card__face--front">
                   <div class="doctor-photo">
-                    <img src="images/Doctor/bilawal-720.webp" width="720" height="840" decoding="async" alt="Dr. Bilawal Sattar initials, Urologist at TYROX Pharmacy and Polyclinic Lahore" loading="lazy" />
+                    <img src="images/Doctor/bilawal-720.webp" width="720" height="840" decoding="async" alt="Dr. Bilawal Sattar initials, Urologist at TYROX PolyClinic and Pharmacy Lahore" loading="lazy" />
                   </div>
                   <div class="doctor-meta">
                     <h3 itemprop="name">Dr. Bilawal Sattar</h3>
@@ -447,7 +455,7 @@
               <div class="doctor-card__inner">
                 <div class="doctor-card__face doctor-card__face--front">
                   <div class="doctor-photo">
-                    <img src="images/Doctor/faiza-720.webp" width="720" height="840" decoding="async" alt="Dr. Faiza Khan, Paediatrician at TYROX Polyclinic LDA Avenue 1 Lahore" loading="lazy" itemprop="image" />
+                    <img src="images/Doctor/faiza-720.webp" width="720" height="840" decoding="async" alt="Dr. Faiza Khan, Paediatrician at TYROX PolyClinic LDA Avenue 1 Lahore" loading="lazy" itemprop="image" />
                   </div>
                   <div class="doctor-meta">
                     <h3 itemprop="name">Dr. Faiza Khan</h3>
@@ -649,8 +657,8 @@
 
   <footer class="footer" data-reveal="up">
     <div class="footer-brand">
-      <a class="brand" href="#top" aria-label="TYROX Pharmacy &amp; Polyclinic home">
-        <img src="images/tyrox-logo-320.webp" alt="TYROX Pharmacy &amp; Polyclinic" width="75" height="48" loading="lazy" decoding="async" />
+      <a class="brand" href="#top" aria-label="TYROX PolyClinic &amp; Pharmacy home">
+        <img src="images/tyrox-logo-320.webp" alt="TYROX PolyClinic &amp; Pharmacy" width="75" height="48" loading="lazy" decoding="async" />
       </a>
     </div>
     <div class="footer-address">

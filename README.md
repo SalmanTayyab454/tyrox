@@ -1,4 +1,4 @@
-# TYROX Pharmacy & Polyclinic
+# TYROX PolyClinic & Pharmacy
 
 Static website for [tyrox.net](https://tyrox.net).
 

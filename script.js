@@ -198,19 +198,12 @@
     }
   };
 
-  const loadGoogleStats = async () => {
-    try {
-      const res = await fetch("/api/google-stats", { cache: "no-store" });
-      if (!res.ok) throw new Error("stats unavailable");
-      const data = await res.json();
-      applyGoogleStats(data);
-    } catch (err) {
-      // Keep HTML fallbacks (current Google snapshot) if proxy is offline
-      console.warn("Live Google stats unavailable, using page defaults.", err);
-    } finally {
-      statsReady = true;
-      if (statsSection?.classList.contains("is-in-view")) runStatsAnimation();
-    }
+  // The site is static (GitHub Pages), so there is no live stats endpoint: the
+  // rating and review count written in the HTML are used. To show live numbers
+  // later, fetch them here and pass them to applyGoogleStats().
+  const loadGoogleStats = () => {
+    statsReady = true;
+    if (statsSection?.classList.contains("is-in-view")) runStatsAnimation();
   };
 
   if (statsSection) {
@@ -275,12 +268,22 @@
     const videoSlide = heroRoot?.querySelector("[data-hero-video]");
     if (!slidesRoot || !entries.length) return;
 
-    // Clear any previously injected image slides (keep video slide)
-    [...slidesRoot.querySelectorAll("[data-hero-slide]:not([data-hero-video])")].forEach((el) =>
-      el.remove()
-    );
+    // The first slide may already be in the HTML (data-hero-static) so it paints
+    // before this script runs; keep it when it matches the first entry.
+    let staticSlide = slidesRoot.querySelector("[data-hero-static]");
+    const firstN = entries.length ? (typeof entries[0] === "number" ? entries[0] : entries[0].n) : null;
+    if (staticSlide && String(firstN) !== staticSlide.getAttribute("data-hero-static")) {
+      staticSlide.remove();
+      staticSlide = null;
+    }
+
+    // Clear any previously injected image slides (keep video and static slides)
+    [
+      ...slidesRoot.querySelectorAll("[data-hero-slide]:not([data-hero-video]):not([data-hero-static])"),
+    ].forEach((el) => el.remove());
 
     entries.forEach((entry, i) => {
+      if (i === 0 && staticSlide) return;
       const n = typeof entry === "number" ? entry : entry.n;
       const ext = typeof entry === "number" ? ".jpg" : entry.ext;
       // Optimised WebP renditions (1280w / 2560w); originals stay as the probe fallback
@@ -428,6 +431,10 @@
 
     const enableHeroVideo = () => {
       if (!videoSlide || reduceMotion || videoReady) return;
+      // The clip is about 5 MB: skip it on phones, Data Saver and slow connections
+      const conn = navigator.connection;
+      if (conn?.saveData || /(^|-)2g$|^3g$/.test(conn?.effectiveType || "")) return;
+      if (window.matchMedia("(max-width: 720px)").matches) return;
       const video = videoSlide.querySelector(".hero-video");
       if (!video) return;
 

@@ -189,7 +189,8 @@ button {
   .hero-panel,
   .hero-media,
   .hero-controls,
-  [data-hero-enter] {
+  [data-hero-enter],
+  [data-hero-rise] {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -578,9 +579,8 @@ button {
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   isolation: isolate;
-  opacity: 0;
-  transform: translate3d(0, 48vh, 0);
-  will-change: transform, opacity;
+  /* Visible from the first paint (it holds the headline); it only rises into place */
+  animation: heroPanelRise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-panel .eyebrow {
@@ -679,13 +679,8 @@ button {
   z-index: 0;
   background: #004000;
   overflow: hidden;
-  opacity: 0;
-  transform: translate3d(0, 18vh, 0);
-  will-change: transform, opacity;
-}
-
-body.is-ready .hero-media {
-  animation: heroFromBottom 1.45s var(--ease-out) forwards;
+  /* Visible from the first paint (it holds the LCP photo); only a gentle zoom settles in */
+  animation: heroMediaSettle 1.6s var(--ease-out) both;
 }
 
 .hero-media::after {
@@ -714,15 +709,9 @@ body.is-ready .hero-media {
   pointer-events: none;
 }
 
-@keyframes heroFromBottom {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 18vh, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+@keyframes heroMediaSettle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
 }
 
 .hero-slide {
@@ -836,19 +825,20 @@ body.is-ready [data-hero-enter] {
   }
 }
 
-body.is-ready .hero-panel {
-  animation: heroPanelFromBottom 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+@keyframes heroPanelRise {
+  from { transform: translate3d(0, 32px, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
-@keyframes heroPanelFromBottom {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 48vh, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+/* Headline and intro line: shown at once, they only slide up a little.
+   No fade, so Largest Contentful Paint isn't held back. */
+[data-hero-rise] {
+  animation: heroTextRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) both;
+}
+
+@keyframes heroTextRise {
+  from { transform: translate3d(0, 18px, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes heroFadeUp {

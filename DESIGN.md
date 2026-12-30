@@ -1,4 +1,4 @@
-# TYROX Pharmacy & Polyclinic — Design notes
+# TYROX PolyClinic & Pharmacy — Design notes
 
 ## Theme source
 Colour system follows **PHOTO-3** (cream board + lime rail + forest type + medical cross bullets).

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found | TYROX PolyClinic &amp; Pharmacy</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/images/tyrox-mark.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .nf {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2.5rem 1.25rem;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(155, 224, 0, 0.18), transparent 60%),
+        var(--cream);
+    }
+    .nf-card {
+      width: min(100%, 560px);
+      text-align: center;
+      padding: clamp(2rem, 5vw, 3rem);
+      border-radius: 28px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .nf-card img { width: 140px; height: auto; margin: 0 auto 1.25rem; display: block; }
+    .nf-code {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3.5rem, 12vw, 5rem);
+      line-height: 1;
+      color: var(--brand);
+      letter-spacing: -0.04em;
+    }
+    .nf h1 {
+      margin: 0.5rem 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      color: var(--ink);
+    }
+    .nf p { margin: 0 0 1.5rem; color: var(--muted); }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .nf-docs { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    .nf-docs h2 { margin: 0 0 0.75rem; font-size: 0.95rem; color: var(--ink); }
+    .nf-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+    .nf-docs a { color: var(--forest); font-weight: 600; text-decoration: none; }
+    .nf-docs a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="nf">
+    <div class="nf-card">
+      <a href="/" aria-label="TYROX PolyClinic &amp; Pharmacy home">
+        <img src="/images/tyrox-logo-320.webp" alt="TYROX PolyClinic &amp; Pharmacy" width="320" height="206" />
+      </a>
+      <p class="nf-code" aria-hidden="true">404</p>
+      <h1>Page not found</h1>
+      <p>This page doesn’t exist or has moved. You can go back to the homepage or message us on WhatsApp at 0339-4833676.</p>
+      <div class="nf-actions">
+        <a class="btn btn-primary" href="/">Go to homepage</a>
+        <a class="btn btn-outline" href="https://wa.me/923394833676?text=Assalamualaikum%20TYROX%2C%20I%20would%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener noreferrer">Book on WhatsApp</a>
+      </div>
+      <nav class="nf-docs" aria-label="Our consultants">
+        <h2>Our consultants</h2>
+        <ul>
+          <li><a href="/Consultants/haroon_tayyab_vascular-surgeon.html">Dr. Haroon Tayyab — Vascular Surgeon</a></li>
+          <li><a href="/Consultants/aaliya_mirza_psychiatrist.html">Dr. Aaliya Mirza — Psychiatrist</a></li>
+          <li><a href="/Consultants/aroosha_asmat_gynaecologist.html">Dr. Aroosha Asmat — Gynaecologist</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
